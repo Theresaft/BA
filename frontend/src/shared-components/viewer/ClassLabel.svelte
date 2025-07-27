@@ -107,7 +107,7 @@
 .label-container{
     display: flex;
     flex-direction: column;
-    background-color:black;
+    background-color:var(--background-color-navbar);
     padding: 5px;
     border: 1px solid rgb(255, 255, 255);
     border-radius: 4px;

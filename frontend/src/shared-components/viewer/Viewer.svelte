@@ -73,6 +73,8 @@
     vtkColormaps.getPresetByName(presetName)
   );
 
+  let expanded = false;
+
   let selectedColormap = $viewerState.colormap; // Default selection
 
   let elementRef1 = null;
@@ -90,26 +92,26 @@
 
     setTimeout(() => {
       isLoading = $viewerIsLoading;
-      initialized = true ;  
+      initialized = true ;
 
     }, 1);
-   
-  }); 
+
+  });
 
   $: if (initialized) {
     isLoading = $viewerIsLoading;
   }
-  
+
 
   // This will be triggered when a new image has been loaded to the store, is now in cornerstones cache or on re-mount
   $: {
       if ( get(imageLoadTriggerEnabled) ) {
         imageLoadTriggerEnabled.set(false);
-        
+
         if($images.t1 || imagesAndSegmentationInCache(get(viewerState).segmentationId)){
-        
+
           // Load either currently selected modality back to the viewer or t1 when images are first loaded
-          (async () => { 
+          (async () => {
               const modality =  get(viewerState).currentlyDisplayedModality ||"t1" // Note: We're using get() here so that the reactive statement wont react again on updating this value
               await loadImages(modality);
           })();
@@ -156,12 +158,12 @@
 
   function changeColormap(event) {
     selectedColormap = event.target.value;
-    
+
     // Rerender all viewports with new colormap
     const renderingEngine = $viewerState.renderingEngine
-    
+
     for(const viewportID of $viewerState.viewportIds){
-      
+
       const viewport = renderingEngine.getViewport(viewportID)
       viewport.setProperties({ colormap: { name: selectedColormap } });
       viewport.render();
@@ -211,7 +213,7 @@
       viewport.resetCamera();
 
       // Update the windowleveling
-      const voiRange = { 
+      const voiRange = {
         lower: $viewerState.currentWindowLeveling[$viewerState.currentlyDisplayedModality].min,
         upper: $viewerState.currentWindowLeveling[$viewerState.currentlyDisplayedModality].max
       };
@@ -224,7 +226,7 @@
   async function changeModality(newModality){
     // Save current window leveling in store
     saveCurrentWindowLeveling()
-    
+
     // Save cameras
     saveCameras()
 
@@ -386,7 +388,7 @@
 
 
   async function setup() {
-    
+
     // Initialization
     await csRenderInit();
     await csToolsInit();
@@ -401,7 +403,7 @@
     addTool(CrosshairsTool);
     addTool(ZoomTool)
     addTool(PanTool); // Pan Tool = Tool that moves the image
-    addTool(WindowLevelTool); 
+    addTool(WindowLevelTool);
     addTool(LengthTool);
     addTool(EraserTool);
 
@@ -443,7 +445,7 @@
           activeStrategy: 'FILL_INSIDE_CIRCLE',
         }
       );
-  
+
       // Crosshair Tool
       const isMobile = window.matchMedia('(any-pointer:coarse)').matches;
       $viewerState.toolGroup.addTool(CrosshairsTool.toolName, {
@@ -457,19 +459,19 @@
           handleRadius: 9,
         },
       });
-  
+
 
 
 
 
       /**
-       * --------- Set Tools to active state --------- 
+       * --------- Set Tools to active state ---------
       */
-  
+
 
       $viewerState.toolGroup.setToolActive(StackScrollTool.toolName, {
         bindings: [{ mouseButton: MouseBindings.Wheel }], // Wheel scroll ;)
-      });     
+      });
 
       $viewerState.toolGroup.setToolActive(ZoomTool.toolName, {
         bindings: [{ mouseButton: MouseBindings.Secondary }], // Right click
@@ -485,16 +487,16 @@
             mouseButton: MouseBindings.Primary, // Shift Left click
             modifierKey: KeyboardBindings.Shift,
           },
-        ], 
+        ],
       });
-    
+
       /**
-       * --------- Passive Tools --------- 
+       * --------- Passive Tools ---------
       */
-    
+
       $viewerState.toolGroup.setToolPassive(HeightTool.toolName);
       $viewerState.toolGroup.setToolPassive(EraserTool.toolName);
-    
+
 
       // Instantiate a rendering engine
       $viewerState.renderingEngine = new RenderingEngine($viewerState.renderingEngineId);
@@ -532,7 +534,7 @@
 
     // Axial View (Top-down)
     const axialViewPlaneNormal = colVec
-    const axialViewUp = rowVec.map((val) => -val); 
+    const axialViewUp = rowVec.map((val) => -val);
 
     // Sagittal View (Side View)
     const sagittalViewPlaneNormal = sliceNormalVec.map((val) => -val);
@@ -587,7 +589,7 @@
         },
       },
     ];
-    
+
     $viewerState.renderingEngine.setViewports(viewportInputArray);
 
     $viewerState.toolGroup.addViewport($viewerState.viewportIds[0], $viewerState.renderingEngineId);
@@ -605,7 +607,7 @@
       });
     }
 
-    
+
     $viewerAlreadySetup = true
   }
 
@@ -623,7 +625,7 @@
     return [arr[arr.length - 1], ...arr.slice(0, arr.length - 1)];
   }
 
-  
+
   // We don't actually rotate the viewports. Instead we only rotate the orientations in each viewport and apply the right camera
   async function rotateViewports(event) {
     if (event.code === 'Space') {
@@ -634,12 +636,12 @@
       // Rotate viewport orientations and cameras
       $viewerState.orientations = rotateArrayRight($viewerState.orientations);
       $viewerState.cameras = rotateArrayRight($viewerState.cameras);
-      
+
       const renderingEngine = $viewerState.renderingEngine
-    
-      for(const [index, viewportID] of $viewerState.viewportIds.entries()){        
+
+      for(const [index, viewportID] of $viewerState.viewportIds.entries()){
         const viewport = renderingEngine.getViewport(viewportID)
-        await viewport.setOrientation($viewerState.orientations[index])  
+        await viewport.setOrientation($viewerState.orientations[index])
 
         setTimeout(async() => {
           await viewport.setCamera($viewerState.cameras[index], false);
@@ -676,8 +678,8 @@
   }
 
 </script>
-  
-<div class="viewer-container"   
+
+<div class="viewer-container"
   role="button"
   tabindex="0"
   aria-pressed="false"
@@ -687,26 +689,26 @@
   <div class="tool-bar">
 
     <div class="primary-tools">
-      <button  
-        class="tool {$viewerState.activePrimaryTool === CrosshairsTool.toolName ? 'active' : ''}" 
+      <button
+        class="tool {$viewerState.activePrimaryTool === CrosshairsTool.toolName ? 'active' : ''}"
         on:click={activateCrosshairTool}>
         <CrossHairSymbol/>
       </button>
 
-      <button 
-        class="tool {$viewerState.activePrimaryTool === LengthTool.toolName ? 'active' : ''}" 
+      <button
+        class="tool {$viewerState.activePrimaryTool === LengthTool.toolName ? 'active' : ''}"
         on:click={activateLengthTool}>
         <RulerSymbol/>
       </button>
 
-      <button 
-        class="tool {$viewerState.activePrimaryTool === EraserTool.toolName ? 'active' : ''}" 
+      <button
+        class="tool {$viewerState.activePrimaryTool === EraserTool.toolName ? 'active' : ''}"
         on:click={activateEraserTool}>
         <EraserSymbol/>
       </button>
 
-      <button 
-        class="tool {$viewerState.activePrimaryTool === WindowLevelTool.toolName ? 'active' : ''}" 
+      <button
+        class="tool {$viewerState.activePrimaryTool === WindowLevelTool.toolName ? 'active' : ''}"
         on:click={activateWindowLevelTool}>
         <WindowLevelingSymbol/>
       </button>
@@ -723,11 +725,11 @@
 
   </div>
 
-  <div class="viewer" role="presentation" on:contextmenu={disableRightClick}> 
+  <div class="viewer" role="presentation" on:contextmenu={disableRightClick}>
     <!-- Main Viewport -->
-    <div 
+    <div
       bind:this={elementRef1}
-      class="viewport1">  
+      class="viewport1">
 
       {#if isLoading}
         <div class="loading-container">
@@ -743,7 +745,7 @@
 
 
     <!-- Small Viewports -->
-    <div 
+    <div
       bind:this={elementRef2}
       class="viewport2">
 
@@ -755,7 +757,7 @@
     </div>
 
 
-    <div 
+    <div
       bind:this={elementRef3}
       class="viewport3">
 
@@ -770,44 +772,55 @@
 
   </div>
 
-  <div class="bottom-bar"> 
-    <div class="label-button-container"> 
-      {#each $labelState as classLabel}
-        <ClassLabel classLabel={classLabel} />
-      {/each}
+  <div class="bottom-bar">
+    <div class="accordion">
+      <button class="accordion-toggle" on:click={() => expanded = !expanded}>
+        {#if expanded}
+          ▲ Labels verbergen
+        {:else}
+          ▼ Labels anzeigen
+        {/if}
+      </button>
+      {#if expanded}
+        <div class="label-button-container">
+          {#each $labelState as classLabel}
+            <ClassLabel classLabel={classLabel} />
+          {/each}
+        </div>
+      {/if}
     </div>
   </div>
 
-  <div class="sidebar">    
-    <button 
-      class="modality-button {$viewerState.currentlyDisplayedModality === 't1' ? 'selected' : ''}" 
+  <div class="sidebar">
+    <button
+      class="modality-button {$viewerState.currentlyDisplayedModality === 't1' ? 'selected' : ''}"
       on:click={() => changeModality("t1")}
     >T1</button>
-  
-    <button 
-      class="modality-button {$viewerState.currentlyDisplayedModality === 't1km' ? 'selected' : ''}" 
+
+    <button
+      class="modality-button {$viewerState.currentlyDisplayedModality === 't1km' ? 'selected' : ''}"
       on:click={() => changeModality("t1km")}
     >T1km</button>
-  
-    <button 
-      class="modality-button {$viewerState.currentlyDisplayedModality === 't2' ? 'selected' : ''}" 
+
+    <button
+      class="modality-button {$viewerState.currentlyDisplayedModality === 't2' ? 'selected' : ''}"
       on:click={() => changeModality("t2")}
     >T2</button>
-  
-    <button 
-      class="modality-button {$viewerState.currentlyDisplayedModality === 'flair' ? 'selected' : ''}" 
+
+    <button
+      class="modality-button {$viewerState.currentlyDisplayedModality === 'flair' ? 'selected' : ''}"
       on:click={() => changeModality("flair")}
     >Flair</button>
   </div>
 
-  <div class="settings-container"> 
+  <div class="settings-container">
     <button class="settings-button" on:click={() => resetViewer()}><ResetViewerIcon/></button>
     <button class="settings-button" on:click={() => dispatch("openInfoModal")} ><InfoIcon/></button>
   </div>
 
 </div>
 
-  
+
 <style>
   /* General Sidebar Styling */
   button {
@@ -821,8 +834,8 @@
     grid-column-gap: 0px;
     grid-row-gap: 0px;
     background-color: black;
-    width: 100%;  
-    height: 100%; 
+    width: 100%;
+    height: 100%;
     padding: 10px 10px 0px 10px;
     box-sizing: border-box;
   }
@@ -835,22 +848,22 @@
     margin: 0px 10px;
   }
 
-  .viewer{ 
-    display: grid; 
-    grid-area: 2 / 1 / 3 / 2; 
+  .viewer{
+    display: grid;
+    grid-area: 2 / 1 / 3 / 2;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(2, 1fr);
     grid-column-gap: 0px;
     grid-row-gap: 0px;
     box-sizing: border-box;
-    border: 1px solid white; 
+    border: 1px solid white;
     border-radius: 3px;
   }
 
   .viewport1{
     grid-area: 1 / 1 / 3 / 3;
-    background-color: lightgray; 
-    border: 2px solid white; 
+    background-color: lightgray;
+    border: 2px solid white;
     box-sizing: border-box;
     position: relative;
   }
@@ -863,20 +876,20 @@
     height: 100%;
     z-index: 900;
   }
-  .viewport2 { 
+  .viewport2 {
     grid-area: 1 / 3 / 2 / 4;
-    background-color: lightgray; 
+    background-color: lightgray;
     border: 2px solid white;
     box-sizing: border-box;
-    position: relative; 
+    position: relative;
   }
 
-  .viewport3 { 
+  .viewport3 {
     grid-area: 2 / 3 / 3 / 4;
-    background-color: lightgray; 
+    background-color: lightgray;
     border: 2px solid white;
     box-sizing: border-box;
-    position: relative; 
+    position: relative;
   }
 
   .loading-container {
@@ -887,8 +900,8 @@
     z-index: 950;
   }
 
-  .sidebar { 
-    grid-area: 2 / 2 / 3 / 3; 
+  .sidebar {
+    grid-area: 2 / 2 / 3 / 3;
     display: flex;
     flex-direction: column;
     justify-content: space-evenly;
@@ -896,19 +909,21 @@
     background-color: black;
   }
 
-  .bottom-bar{
-    grid-area: 3 / 1 / 4 / 2; 
+  .bottom-bar {
+    grid-area: 3 / 1 / 4 / 2;
     display: flex;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     background-color: black;
+    position: relative;     /* <-- NEU */
+    z-index: 10;            /* <-- NEU */
+    overflow: visible;      /* <-- Ggf. auch neu */
+    max-width: 97%;         /* Beispielwert, passe nach Wunsch an */
   }
 
-
-
   .settings-container {
-    grid-area: 3 / 2 / 4 / 3; 
+    grid-area: 3 / 2 / 4 / 3;
     background-color: black;
     display: flex;
     flex-direction: row;
@@ -984,6 +999,52 @@
   .settings-button{
     text-align: center;
     cursor: pointer;
+  }
+
+  .accordion {
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .accordion-toggle {
+    background: var(--background-color-navbar);
+    border: none;
+    padding: 0.5em 1em;
+    font-size: 1em;
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    border-radius: 0.5em;
+    margin-bottom: 0.5em;
+    z-index: 21;
+    position: relative;
+  }
+
+  .label-button-container {
+    /*display: flex;*/
+    flex-direction: column;
+    /*gap: 0.3em;*/
+    padding: 1em 1em 1em 1em; /* vorher: nur links! Jetzt: oben, rechts, unten, links */
+    /*background: white;              /* Weißer Hintergrund */
+    max-height: 350px; /* Höhe nach Wunsch anpassen */
+    overflow-y: auto; /* Scrollbar erscheint nur, wenn nötig */
+    border-radius: 0.5em; /* Für leicht abgerundete Ecken */
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07); /* Optional: leichter Schatten */
+    margin-bottom: 0.5em;
+    box-sizing: border-box;
+    position: absolute; /* <- absolut positioniert */
+    bottom: 100%; /* <- erscheint über dem Button! */
+    left: 0;
+    width: 100%;
+
+    display: grid; /* Statt flex! */
+    grid-template-columns: repeat(3, 1fr); /* 2 Spalten, nach Wunsch 3 oder 4 */
+    gap: 0.6em;
+    background: var(--background-color-card);
   }
   
 </style>

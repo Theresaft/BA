@@ -72,10 +72,41 @@ export let previewImage = writable(null)
 // Note: Opacity is set to 50 since it is the default for alphaFill (cornerstone), see: segmentation.config.style.getStyle()
 // The segmentIndices correspond to the labels/classes of our models which are: { "background": 0, "edema": 1, "non_enhancing_and_necrosis": 2, "enhancing_tumor": 3 }
 export let labelState = writable([
-    { name: 'Edema', opacity: 50, isVisible: true, segmentIndex: 1 },
-    { name: 'Necrotic Core', opacity: 50, isVisible: true, segmentIndex: 2 },
-    { name: 'Enhancing Tumor', opacity: 50, isVisible: true, segmentIndex: 3 },
-]); 
+    { name: 'background', opacity: 50, isVisible: true, segmentIndex: 0 },
+    { name: 'left cerebral white matter', opacity: 50, isVisible: true, segmentIndex: 2 },
+    { name: 'left cerebral cortex', opacity: 50, isVisible: true, segmentIndex: 3 },
+    { name: 'left lateral ventricle', opacity: 50, isVisible: true, segmentIndex: 4 },
+    { name: 'left inferior lateral ventricle', opacity: 50, isVisible: true, segmentIndex: 5 },
+    { name: 'left cerebellum white matter', opacity: 50, isVisible: true, segmentIndex: 7 },
+    { name: 'left cerebellum cortex', opacity: 50, isVisible: true, segmentIndex: 8 },
+    { name: 'left thalamus', opacity: 50, isVisible: true, segmentIndex: 10 },
+    { name: 'left caudate', opacity: 50, isVisible: true, segmentIndex: 11 },
+    { name: 'left putamen', opacity: 50, isVisible: true, segmentIndex: 12 },
+    { name: 'left pallidum', opacity: 50, isVisible: true, segmentIndex: 13 },
+    { name: '3rd ventricle', opacity: 50, isVisible: true, segmentIndex: 14 },
+    { name: '4th ventricle', opacity: 50, isVisible: true, segmentIndex: 15 },
+    { name: 'brain-stem', opacity: 50, isVisible: true, segmentIndex: 16 },
+    { name: 'left hippocampus', opacity: 50, isVisible: true, segmentIndex: 17 },
+    { name: 'left amygdala', opacity: 50, isVisible: true, segmentIndex: 18 },
+    { name: 'left accumbens area', opacity: 50, isVisible: true, segmentIndex: 26 },
+    { name: 'CSF', opacity: 50, isVisible: true, segmentIndex: 24 },
+    { name: 'left ventral DC', opacity: 50, isVisible: true, segmentIndex: 28 },
+    { name: 'right cerebral white matter', opacity: 50, isVisible: true, segmentIndex: 41 },
+    { name: 'right cerebral cortex', opacity: 50, isVisible: true, segmentIndex: 42 },
+    { name: 'right lateral ventricle', opacity: 50, isVisible: true, segmentIndex: 43 },
+    { name: 'right inferior lateral ventricle', opacity: 50, isVisible: true, segmentIndex: 44 },
+    { name: 'right cerebellum white matter', opacity: 50, isVisible: true, segmentIndex: 46 },
+    { name: 'right cerebellum cortex', opacity: 50, isVisible: true, segmentIndex: 47 },
+    { name: 'right thalamus', opacity: 50, isVisible: true, segmentIndex: 49 },
+    { name: 'right caudate', opacity: 50, isVisible: true, segmentIndex: 50 },
+    { name: 'right putamen', opacity: 50, isVisible: true, segmentIndex: 51 },
+    { name: 'right pallidum', opacity: 50, isVisible: true, segmentIndex: 52 },
+    { name: 'right hippocampus', opacity: 50, isVisible: true, segmentIndex: 53 },
+    { name: 'right amygdala', opacity: 50, isVisible: true, segmentIndex: 54 },
+    { name: 'right accumbens area', opacity: 50, isVisible: true, segmentIndex: 58 },
+    { name: 'right ventral DC', opacity: 50, isVisible: true, segmentIndex: 60 },
+]);
+
 
 export let viewerAlreadySetup = writable(false)
 
@@ -91,7 +122,7 @@ export let segmentationLoaded = writable(false)
 
 export let loadCount = writable(0) // increamented each time an image is loaded to the main viewer
 
- // Reads in windowLevling from image state and writes it to viewer state 
+ // Reads in windowLevling from image state and writes it to viewer state
 // (type must either be "minMax" or "dicomTag")
 export function resetWindowLeveling(type){
     viewerState.update(state => {
@@ -118,7 +149,7 @@ export function resetWindowLeveling(type){
 /**
  * 1) Fetches t1, t1km, t2, flair and raw segmentation array
  * 2) saves the URLs of the blobs and metadata in "images"
- * -> T1 will be loaded automatically when it is set 
+ * -> T1 will be loaded automatically when it is set
  */
 export async function loadImage(segmentationID, file_format) {
     try {
@@ -145,8 +176,8 @@ export async function loadImage(segmentationID, file_format) {
 
             // Clear old images from the viewport
             const renderingEngine = get(viewerState).renderingEngine
-            
-            for(const [index, viewportID] of get(viewerState).viewportIds.entries()){        
+
+            for(const [index, viewportID] of get(viewerState).viewportIds.entries()){
                 const viewport = renderingEngine.getViewport(viewportID)
                 viewport.removeAllActors()
             }
@@ -172,12 +203,13 @@ export async function loadImage(segmentationID, file_format) {
                 return
             }
 
+            // THERESA-TODO: Allow Flair and t1km
             images.update(state => ({
                 ...state,
                 t1: baseImages.t1,
-                t1km: baseImages.t1km,
+                // t1km: baseImages.t1km,
                 t2: baseImages.t2,
-                flair: baseImages.flair,
+                // flair: baseImages.flair,
                 labels: segmentationData.segmentation
             }));
         }
