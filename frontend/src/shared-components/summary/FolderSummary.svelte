@@ -18,7 +18,7 @@
 		if (data instanceof NiftiSequence) {
 			return data.fileName
 		}
-		return "Nicht ausgewählt"
+		return "ERROR: Unknown Sequence Format"
 	}
 
 </script>
